@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Green City Balancer | Najmi Aqiilah</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🌿%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..800&family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>var EMB=/embed/.test(location.search)||document.documentElement.classList.contains("embed");if(EMB)document.documentElement.classList.add("embed")</script>
+
+<style>
+section{padding:0}
+.top{display:flex;align-items:center;gap:8px;padding:calc(18px + env(safe-area-inset-top,0px)) 0 10px;max-width:760px;margin:0 auto}
+.top{padding-left:22px;padding-right:22px}
+.top a.back{margin-right:auto;text-decoration:none;color:var(--mute);font-weight:600}
+.game{max-width:760px;margin:0 auto;padding:30px 22px 80px}
+h1{font-size:clamp(38px,8vw,72px);font-weight:800;margin:6px 0 12px}
+canvas{display:block;width:100%;border-radius:26px;border:1px solid var(--line);touch-action:none;background:#231516}
+.ctl{display:grid;gap:14px;margin-top:16px}
+.ctl label{display:grid;gap:4px;font-weight:700}.ctl label span{display:flex;justify-content:space-between}.ctl label i{font-style:normal;color:var(--b)}
+input[type=range]{width:100%;accent-color:var(--b)}
+.btn{font-size:15px;padding:11px 20px}
+.cap{min-height:1.7em;margin:12px 0 0;color:var(--mute);font-weight:600}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.stats .chip b{color:var(--b)}
+.note{margin-top:26px;color:var(--mute);font-size:13.5px}
+html.embed body{overflow:hidden;background:#231516}html.embed .top,html.embed h1,html.embed .lead,html.embed #intro,html.embed .ctl,html.embed .note,html.embed .stats,html.embed .cta,html.embed .cap{display:none!important}html.embed .game{padding:0;max-width:none}html.embed canvas{border:0;border-radius:0}
+</style>
+</head>
+<body>
+<div class="top"><a class="back" href="index.html#work" data-t="back"></a><button class="pill" id="lang">ID</button><button class="pill" id="theme" aria-label="Toggle light and dark mode">◐</button></div>
+<main class="game">
+<h1 data-t="h"></h1><p class="lead" data-t="intro"></p>
+<canvas id="cv"></canvas>
+<div class="stats"><span class="chip"><span data-t="co2"></span> <b id="sE"></b></span><span class="chip"><span data-t="liv"></span> <b id="sL"></b>/100</span><span class="chip">SDG 7 · 11 · 13</span></div>
+<div class="ctl">
+  <label><span><b data-t="en"></b><i id="v1"></i></span><input type="range" id="s1" min="0" max="100" value="10"></label>
+  <label><span><b data-t="tr"></b><i id="v2"></i></span><input type="range" id="s2" min="0" max="100" value="10"></label>
+  <label><span><b data-t="tp"></b><i id="v3"></i></span><input type="range" id="s3" min="0" max="100" value="10"></label>
+</div>
+<p class="note" data-t="note"></p>
+</main>
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const store = { get: k => { try { return localStorage.getItem(k) } catch (e) { return null } }, set: (k, v) => { try { localStorage.setItem(k, v) } catch (e) {} } };
+document.documentElement.dataset.theme = store.get("theme") || "light";
+let lang = store.get("lang") === "id" ? "id" : "en";
+const T = {
+  en: { back: "← Back to portfolio", h: "Green City Balancer", intro: "Slide the three levers and watch a small city change in real time: smoke, sky, traffic, trees and wind turbines all respond.", en: "Clean energy", tr: "Trees planted", tp: "Public transport", co2: "Emissions index", liv: "Livability", note: "A simplified model, not real data. It shows how energy, nature and transport work together toward SDG 7 (clean energy), SDG 11 (sustainable cities) and SDG 13 (climate action)." },
+  id: { back: "← Kembali ke portofolio", h: "Penyeimbang Kota Hijau", intro: "Geser tiga tuas dan lihat kota kecil ini berubah langsung: asap, langit, lalu lintas, pohon, dan kincir angin ikut bereaksi.", en: "Energi bersih", tr: "Pohon ditanam", tp: "Transportasi umum", co2: "Indeks emisi", liv: "Kenyamanan hidup", note: "Model yang disederhanakan, bukan data nyata. Menunjukkan bagaimana energi, alam, dan transportasi bekerja bersama menuju SDG 7 (energi bersih), SDG 11 (kota berkelanjutan), dan SDG 13 (aksi iklim)." }
+};
+const tr = () => { document.documentElement.lang = lang; $("#lang").textContent = lang === "en" ? "ID" : "EN"; $$("[data-t]").forEach(e => e.textContent = T[lang][e.dataset.t]); if (window.onLang) onLang() };
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.id === "lang") { lang = lang === "en" ? "id" : "en"; store.set("lang", lang); tr() }
+  else if (b.id === "theme") { const r = document.documentElement, n = r.dataset.theme === "light" ? "dark" : "light"; r.dataset.theme = n; store.set("theme", n) }
+});
+
+const cv = $("#cv"), cx = cv.getContext("2d"), S = ["s1", "s2", "s3"].map(i => $("#" + i));
+function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 } }
+const R = rng(7), BL = Array.from({ length: 9 }, () => ({ w: .07 + R() * .04, h: .16 + R() * .26, l: Array.from({ length: 40 }, () => R()) }));
+const TP = Array.from({ length: 14 }, () => R()), CARS = Array.from({ length: 10 }, (_, i) => ({ x: R(), v: .05 + R() * .06, h: R() * 360, bus: i < 2 }));
+let W, H, smoke = [], clouds = Array.from({ length: 4 }, () => ({ x: R(), y: .06 + R() * .2, s: .6 + R() * .6 })), t0 = 0, last = performance.now(), sm = 1;
+function size() { const d = Math.min(devicePixelRatio || 1, 2); W = cv.parentElement.clientWidth; H = Math.round(Math.max(W * .66, 300)); cv.style.height = H + "px"; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0) }
+const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
+function calc() { const [e, tr, tp] = S.map(s => +s.value), E = Math.round(100 - (.5 * e + .2 * tr + .3 * tp)), L = Math.max(0, Math.min(100, Math.round(100 - E * .8 + tr * .1))); return { e, tr, tp, E, L } }
+function draw(dt) {
+  const { e, tr, tp, E, L } = calc(); sm += (E / 100 - sm) * (1 - Math.exp(-dt * 2)); t0 += dt;
+  const top = mix([88, 190, 255], [140, 118, 78], sm), bot = mix([226, 246, 255], [198, 176, 120], sm), g = cx.createLinearGradient(0, 0, 0, H * .78);
+  g.addColorStop(0, `rgb(${top})`); g.addColorStop(1, `rgb(${bot})`); cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+  cx.globalAlpha = 1 - sm * .6; cx.fillStyle = "#fff6c2"; cx.beginPath(); cx.arc(W * .84, H * .16, H * .06, 0, 7); cx.fill(); cx.globalAlpha = 1;
+  clouds.forEach(c => { c.x = (c.x + dt * .01 * c.s + 1.2) % 1.2 - .1; cx.fillStyle = `rgba(255,255,255,${.75 - sm * .35})`; [0, 1, 2].forEach(i => { cx.beginPath(); cx.arc(c.x * W + i * 22 * c.s, c.y * H + (i % 2) * 6, 16 * c.s, 0, 7); cx.fill() }) });
+  const gy = H * .78; cx.fillStyle = `rgb(${mix([96, 170, 96], [120, 120, 80], sm)})`; cx.fillRect(0, gy, W, H - gy);
+  cx.fillStyle = "#3b3b44"; cx.fillRect(0, gy + H * .05, W, H * .1);
+  cx.strokeStyle = "#e8e0a0"; cx.setLineDash([14, 12]); cx.lineWidth = 2; cx.beginPath(); cx.moveTo(0, gy + H * .1); cx.lineTo(W, gy + H * .1); cx.stroke(); cx.setLineDash([]);
+  let x = W * .2; BL.forEach((b, i) => {
+    const bw = b.w * W, bh = b.h * H; cx.fillStyle = `rgb(${mix([88, 94, 120], [70, 66, 60], sm)})`; cx.fillRect(x, gy - bh, bw, bh);
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 3; c++) { const k = b.l[r * 3 + c]; if ((r + 1) * 14 < bh - 8) { cx.fillStyle = k > .5 ? "#ffe9a0" : "rgba(255,255,255,.18)"; cx.fillRect(x + 6 + c * (bw - 12) / 3, gy - bh + 8 + r * 14, (bw - 12) / 3 - 4, 8) } }
+    if (e > 25 && i % 2 === 0) { cx.fillStyle = `rgb(30,${90 + e},${170 + e / 2})`; cx.fillRect(x + 3, gy - bh - 5, bw - 6, 5) }
+    x += bw + W * .005;
+  });
+  cx.fillStyle = "#5a4a48"; cx.fillRect(W * .04, gy - H * .22, W * .12, H * .22); cx.fillRect(W * .13, gy - H * .36, W * .025, H * .14);
+  if (Math.random() < dt * (1 + E / 100 * 14)) smoke.push({ x: W * .142, y: gy - H * .36, r: 5, a: .5 });
+  smoke = smoke.filter(s => s.a > .02); smoke.forEach(s => { s.y -= dt * 30; s.x += dt * 12; s.r += dt * 8; s.a -= dt * .12; cx.fillStyle = `rgba(70,60,55,${s.a * (.4 + E / 160)})`; cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 7); cx.fill() });
+  const nT = Math.round(Math.min(3, Math.ceil(e / 34)) * (e > 0)); for (let i = 0; i < nT; i++) { const bx = W * (.78 + i * .075), by = gy - H * .27 - i * 8; cx.strokeStyle = "#f4f4f4"; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(bx, gy); cx.lineTo(bx, by); cx.stroke(); for (let k = 0; k < 3; k++) { const a = t0 * (1 + e / 25) + k * 2.094 + i; cx.beginPath(); cx.moveTo(bx, by); cx.lineTo(bx + Math.cos(a) * H * .1, by + Math.sin(a) * H * .1); cx.stroke() } }
+  const nC = Math.round(2 + (1 - tp / 100) * 8);
+  CARS.forEach((c, i) => { c.x = (c.x + dt * c.v * (c.bus ? .7 : 1)) % 1.1; const bus = c.bus && tp > 30, show = bus || (!c.bus && i - 2 < nC - 2 + (c.bus ? 0 : 0)); if (!show) return; const w = bus ? 44 : 28, cy = gy + H * .075 + (i % 2) * H * .04; cx.fillStyle = bus ? "#2fbf71" : `hsl(${c.h},70%,55%)`; cx.fillRect(c.x * W - w, cy, w, bus ? 16 : 11); cx.fillStyle = "rgba(255,255,255,.6)"; cx.fillRect(c.x * W - w + 4, cy + 2, w - 8, 4); cx.fillStyle = "#111"; cx.fillRect(c.x * W - w + 4, cy + (bus ? 15 : 10), 6, 3); cx.fillRect(c.x * W - 10, cy + (bus ? 15 : 10), 6, 3) });
+  const nTr = Math.round(tr / 100 * 14); for (let i = 0; i < nTr; i++) { const tx = TP[i] * W, s = (.7 + TP[(i + 3) % 14] * .5) * H * .05; cx.fillStyle = "#6b4a2f"; cx.fillRect(tx - 2, gy + H * .01, 4, H * .045); cx.fillStyle = `rgb(${mix([40, 150, 70], [90, 120, 60], sm)})`; cx.beginPath(); cx.arc(tx, gy, s, 0, 7); cx.fill() }
+  $("#sE").textContent = E; $("#sL").textContent = L;
+  ["v1", "v2", "v3"].forEach((v, i) => $("#" + v).textContent = S[i].value + "%");
+}
+function loop(t) { const dt = Math.min((t - last) / 1000, .05); last = t; draw(dt); requestAnimationFrame(loop) }
+addEventListener("resize", size); size(); if (EMB) setInterval(() => { const q = Date.now() / 1000; S.forEach((s, i) => s.value = 50 + 50 * Math.sin(q * .45 + i * 1.4)) }, 50); requestAnimationFrame(loop);
+
+tr();
+</script>
+</body>
+</html>
